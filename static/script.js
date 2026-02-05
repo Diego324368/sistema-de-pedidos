@@ -68,10 +68,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // ============================================
-    // FUNÇÕES DE PRODUTOS
-    // ============================================
-    
+   
     // Carregar produtos disponíveis
     function loadProducts() {
         fetch('/api/produtos')
@@ -203,10 +200,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // ============================================
-    // FUNÇÕES DE PEDIDOS
-    // ============================================
-    
+
     // Carregar pedidos ativos
     function loadOrders() {
         fetch('/api/pedidos')
@@ -366,9 +360,7 @@ document.addEventListener('DOMContentLoaded', function() {
         `;
     }
     
-    // ============================================
-    // FUNÇÕES DO HISTÓRICO
-    // ============================================
+ 
     
     // Carregar estatísticas
     function loadEstatisticas() {
@@ -539,9 +531,7 @@ document.addEventListener('DOMContentLoaded', function() {
         loadHistorico();
     }
     
-    // ============================================
-    // FUNÇÕES DO MODAL
-    // ============================================
+ 
     
     // Abrir modal para alterar status (atualizada para mostrar warning)
     function openStatusModal(orderId) {
@@ -625,9 +615,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // ============================================
-    // FUNÇÕES DE CRIAÇÃO DE PEDIDOS
-    // ============================================
+  
     
     // Criar um novo pedido (atualizada para voltar à tab de ativos)
     function createOrder() {
@@ -691,10 +679,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // ============================================
-    // FUNÇÕES DE NOTIFICAÇÃO
-    // ============================================
-    
+
     // Mostrar notificação
     function showNotification(type, title, message) {
         const notificationItem = document.createElement('div');
@@ -747,9 +732,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 10000);
     }
     
-    // ============================================
-    // INICIALIZAÇÃO
-    // ============================================
+
     
     // Inicializar
     function init() {

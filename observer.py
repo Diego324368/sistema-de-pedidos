@@ -1,65 +1,46 @@
-from abc import ABC, abstractmethod
-from typing import List, Dict, Any
-from datetime import datetime
+from abc import ABC, abstractmethod #para criar classes que ninguem instancia, só herda
+from typing import List, Dict, Any #para deixar o código com dicas de tipo
+from datetime import datetime #para registrar o horario exato dos eventos
 
-# ============================================
-# 0. INTERFACE DO SUBJECT (PADRÃO OBSERVER)
-# ============================================
+
 
 class Subject(ABC):
-    """Interface abstrata para todos os subjects (observáveis)."""
+    #quem precisa ser "observado", ou seja, quem notifica os observadores
     
     @abstractmethod
     def adicionar_observador(self, observador: 'Observer') -> None:
-        """Adiciona um observador à lista."""
+        #Adiciona um observador à lista.
         pass
     
     @abstractmethod
     def remover_observador(self, observador: 'Observer') -> None:
-        """Remove um observador da lista."""
+        #Remove um observador da lista.
         pass
     
     @abstractmethod
     def notificar_observadores(self, *args, **kwargs) -> None:
-        """Notifica todos os observadores registrados."""
+        #Notifica todos os observadores registrados.
+
         pass
 
 
-# ============================================
-# 1. INTERFACE DO OBSERVER (PADRÃO OBSERVER)
-# ============================================
+
 
 class Observer(ABC):
-    """Interface abstrata para todos os observadores."""
+    #Interface abstrata para todos os observadores.
     
     @abstractmethod
     def update(self, pedido: 'Pedido', status_anterior: str, status_novo: str) -> None:
-        """
-        Método chamado quando o status do pedido é alterado.
-        
-        Args:
-            pedido: Referência ao pedido que foi alterado
-            status_anterior: Status anterior do pedido
-            status_novo: Novo status do pedido
-        """
+        #metodo chamado quando o subject notifica os observadores
         pass
 
 
-# ============================================
-# 2. CLASSE PRODUTO (AGORA DEFINIDA ANTES DE PEDIDO)
-# ============================================
 
 class Produto:
-    """Classe que representa um produto no sistema."""
+    #Classe que representa um produto no sistema.
     
     def __init__(self, nome: str, preco: float):
-        """
-        Inicializa um novo produto.
-        
-        Args:
-            nome: Nome do produto
-            preco: Preço do produto em reais
-        """
+        #inicializa um novo produto
         self.nome = nome
         self.preco = preco
     
@@ -67,15 +48,9 @@ class Produto:
         return f"{self.nome} - R${self.preco:.2f}"
 
 
-# ============================================
-# 3. CLASSE PEDIDO (SUBJECT)
-# ============================================
 
-class Pedido(Subject):  # ALTERAÇÃO AQUI: Agora herda de Subject
-    """
-    Classe que representa um pedido no sistema.
-    Atua como Subject no padrão Observer.
-    """
+class Pedido(Subject):  #herda de Subject
+    #classe que representa um pedido no sistema.
     
     # Status possíveis para um pedido
     STATUS_PENDENTE = "Pendente"
@@ -88,12 +63,7 @@ class Pedido(Subject):  # ALTERAÇÃO AQUI: Agora herda de Subject
     _contador_id = 1
     
     def __init__(self, cliente: str):
-        """
-        Inicializa um novo pedido.
-        
-        Args:
-            cliente: Nome do cliente que fez o pedido
-        """
+        #inicializa um novo pedido
         self.id = Pedido._contador_id
         Pedido._contador_id += 1
         
@@ -104,73 +74,39 @@ class Pedido(Subject):  # ALTERAÇÃO AQUI: Agora herda de Subject
     
     @property
     def status(self) -> str:
-        """Getter para o status do pedido."""
+        #Getter para o status do pedido.
         return self._status
     
     @status.setter
     def status(self, novo_status: str) -> None:
-        """
-        Setter para o status do pedido.
-        Notifica todos os observadores quando o status é alterado.
-        
-        Args:
-            novo_status: Novo status do pedido
-        """
+        #Setter para o status do pedido. Notifica observadores se houver mudança.
         if novo_status != self._status:
             status_anterior = self._status
             self._status = novo_status
             self.notificar_observadores(status_anterior, novo_status)
     
     def adicionar_produto(self, produto: Produto) -> None:
-        """
-        Adiciona um produto ao pedido.
-        
-        Args:
-            produto: Produto a ser adicionado
-        """
+        #Adiciona um produto ao pedido.
         self.produtos.append(produto)
     
     def calcular_total(self) -> float:
-        """
-        Calcula o valor total do pedido.
-        
-        Returns:
-            Soma dos preços de todos os produtos
-        """
+       #Calcula o valor total do pedido.
         return sum(produto.preco for produto in self.produtos)
     
-    # ============================================
-    # IMPLEMENTAÇÃO DA INTERFACE SUBJECT
-    # ============================================
+    
     
     def adicionar_observador(self, observador: 'Observer') -> None:
-        """
-        Adiciona um observador à lista de observadores.
-        
-        Args:
-            observador: Observador a ser adicionado
-        """
+       # Adiciona um observador à lista de observadores.
         if observador not in self._observadores:
             self._observadores.append(observador)
     
     def remover_observador(self, observador: 'Observer') -> None:
-        """
-        Remove um observador da lista de observadores.
-        
-        Args:
-            observador: Observador a ser removido
-        """
+        # Remove um observador da lista de observadores.
         if observador in self._observadores:
             self._observadores.remove(observador)
     
     def notificar_observadores(self, status_anterior: str, status_novo: str) -> None:
-        """
-        Notifica todos os observadores registrados sobre a mudança de status.
-        
-        Args:
-            status_anterior: Status anterior do pedido
-            status_novo: Novo status do pedido
-        """
+       # Notifica todos os observadores registrados sobre a mudança de status.
         for observador in self._observadores:
             observador.update(self, status_anterior, status_novo)
     
@@ -182,15 +118,13 @@ class Pedido(Subject):  # ALTERAÇÃO AQUI: Agora herda de Subject
                 f"Total: R${self.calcular_total():.2f}")
 
 
-# ============================================
-# 4. OBSERVADORES CONCRETOS
-# ============================================
 
 class EmailObserver(Observer):
-    """Observador que simula o envio de notificações por e-mail."""
+    
+    # Observador que envia notificações por e-mail sobre mudanças de status.
     
     def update(self, pedido: Pedido, status_anterior: str, status_novo: str) -> None:
-        """Envia uma notificação por e-mail sobre a mudança de status."""
+        # Simula o envio de um e-mail ao cliente sobre a mudança de status do pedido.
         print(f"[E-MAIL] Notificação enviada para cliente {pedido.cliente}")
         print(f"  Pedido #{pedido.id} alterou status:")
         print(f"  De: {status_anterior} → Para: {status_novo}")
@@ -200,13 +134,12 @@ class EmailObserver(Observer):
 
 
 class LogObserver(Observer):
-    """Observador que registra mudanças de status em um log do sistema."""
-    
+# Observador que registra mudanças de status em um arquivo de log.    
     def __init__(self, arquivo_log: str = "pedidos.log"):
         self.arquivo_log = arquivo_log
     
     def update(self, pedido: Pedido, status_anterior: str, status_novo: str) -> None:
-        """Registra a mudança de status em um arquivo de log."""
+      # Registra a mudança de status em um arquivo de log.
         mensagem = (
             f"[LOG] [{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] "
             f"Pedido #{pedido.id} | "
@@ -215,18 +148,15 @@ class LogObserver(Observer):
             f"Total: R${pedido.calcular_total():.2f}"
         )
         
-        # Simulação: em um sistema real, escreveríamos em um arquivo
-        print(mensagem)
-        # Exemplo de escrita em arquivo (comentado para demonstração):
-        # with open(self.arquivo_log, 'a') as f:
-        #     f.write(mensagem + '\n')
 
+        print(mensagem)
+ 
 
 class TelaObserver(Observer):
-    """Observador que exibe notificações na interface do usuário."""
+    # Observador que exibe notificações na interface gráfica do sistema.
     
     def update(self, pedido: Pedido, status_anterior: str, status_novo: str) -> None:
-        """Exibe uma notificação na interface gráfica do sistema."""
+        # Simula a exibição de uma notificação na tela do sistema sobre a mudança de status do pedido.
         print("[INTERFACE] Notificação exibida na tela:")
         print(f"  ⚡ Status do Pedido #{pedido.id} Atualizado!")
         print(f"  📋 Status: {status_anterior} → {status_novo}")
@@ -237,10 +167,9 @@ class TelaObserver(Observer):
 
 
 class KitchenObserver(Observer):
-    """Observador para notificação da cozinha/produção."""
-    
+# Observador específico, que é notificada quando um pedido está pronto.    
     def update(self, pedido: Pedido, status_anterior: str, status_novo: str) -> None:
-        """Notifica a cozinha quando o pedido está pronto para preparo."""
+        # Simula a notificação quando um pedido é pago ou enviado para preparo.
         if status_novo in ["Pago", "Em Preparo"]:
             print(f"[COZINHA] 🍳 Pedido #{pedido.id} enviado para preparação")
             print(f"  Cliente: {pedido.cliente}")
@@ -251,10 +180,10 @@ class KitchenObserver(Observer):
 
 
 class AnalyticsObserver(Observer):
-    """Observador para análise de dados e métricas."""
+   # Observador que registra métricas para análise de desempenho do sistema.
     
     def update(self, pedido: Pedido, status_anterior: str, status_novo: str) -> None:
-        """Registra métricas para análise de desempenho."""
+        # Registra métricas para análise de desempenho.
         print(f"[ANALYTICS] 📊 Métrica registrada: Pedido #{pedido.id}")
         print(f"  Status: {status_anterior} → {status_novo}")
         print(f"  Cliente: {pedido.cliente}")
@@ -263,15 +192,11 @@ class AnalyticsObserver(Observer):
         print("-" * 50)
 
 
-# ============================================
-# 5. DEMONSTRAÇÃO DO SISTEMA (opcional)
-# ============================================
 
 if __name__ == "__main__":
-    print("=" * 60)
+    
     print("SISTEMA DE GERENCIAMENTO DE PEDIDOS COM PADRÃO OBSERVER")
-    print("VERSÃO 100% CONFORME COM INTERFACE SUBJECT")
-    print("=" * 60)
+   
     
     # Teste rápido para verificar que tudo funciona
     produto1 = Produto("Notebook Dell Inspiron", 3599.90)
@@ -292,6 +217,4 @@ if __name__ == "__main__":
     print(f"    Pedido é uma instância de Subject? {isinstance(pedido, Subject)}")
     print(f"    Pedido é uma instância de Observer? {isinstance(pedido, Observer)}")
     
-    print("\n" + "=" * 60)
     print("TESTE CONCLUÍDO - PADRÃO OBSERVER 100% IMPLEMENTADO")
-    print("=" * 60)

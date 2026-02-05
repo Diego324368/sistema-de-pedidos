@@ -1,10 +1,10 @@
-from flask import Flask, render_template, jsonify, request
-from flask_cors import CORS
+from flask import Flask, render_template, jsonify, request #a base da web 
+from flask_cors import CORS #permite que o js do navegador fale com o pyhon
 import threading
 import time
 import json
-import sys
-import os
+import sys #gerencia paths dos arquivos
+import os #gerencia paths dos arquivos
 
 # Adiciona o diretório atual ao path para importar observer.py
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -26,12 +26,12 @@ observadores_ativos = {
 
 @app.route('/')
 def index():
-    """Página principal da aplicação"""
+    #pagina principal do sistema 
     return render_template('index.html')
 
-@app.route('/api/produtos', methods=['GET'])
+@app.route('/api/produtos', methods=['GET']) #um decorador que define a rota e o método HTTP para acessar os produtos disponíveis
 def get_produtos():
-    """Retorna a lista de produtos disponíveis"""
+    #retorna os produtos disponiveis para o cliente escolher
     produtos = [
         {"id": 1, "nome": "Notebook Dell Inspiron", "preco": 3599.90},
         {"id": 2, "nome": "Mouse Wireless Logitech", "preco": 129.90},
@@ -46,7 +46,7 @@ def get_produtos():
 
 @app.route('/api/pedidos', methods=['GET'])
 def get_pedidos():
-    """Retorna a lista de pedidos ativos"""
+    # Retorna a lista de pedidos ativos
     pedidos_list = []
     for pedido_id, pedido_data in pedidos_ativos.items():
         pedidos_list.append({
@@ -61,7 +61,7 @@ def get_pedidos():
 
 @app.route('/api/pedidos/historico', methods=['GET'])
 def get_historico_pedidos():
-    """Retorna o histórico de pedidos finalizados"""
+    # Retorna o histórico de pedidos finalizados
     historico_list = []
     for pedido_id, pedido_data in pedidos_finalizados.items():
         historico_list.append({
@@ -79,9 +79,9 @@ def get_historico_pedidos():
     historico_list.sort(key=lambda x: x['data_finalizacao'], reverse=True)
     return jsonify(historico_list)
 
-@app.route('/api/pedidos', methods=['POST'])
+@app.route('/api/pedidos', methods=['POST']) #mesma coisa do GET, mas para criar um novo pedido
 def criar_pedido():
-    """Cria um novo pedido"""
+    #cria um novo pedido com os dados enviados pelo cliente (nome e produtos selecionados)
     data = request.json
     cliente = data.get('cliente')
     produtos_ids = data.get('produtos', [])
@@ -134,9 +134,9 @@ def criar_pedido():
         'total': pedido.calcular_total()
     })
 
-@app.route('/api/pedidos/<int:pedido_id>/status', methods=['PUT'])
+@app.route('/api/pedidos/<int:pedido_id>/status', methods=['PUT']) #mesma coisa das outras, mas para atualizar o status de um pedido específico
 def atualizar_status(pedido_id):
-    """Atualiza o status de um pedido"""
+    #atualiza o status de um pedido específico e registra a mudança no histórico
     data = request.json
     novo_status = data.get('status')
     
@@ -193,7 +193,7 @@ def atualizar_status(pedido_id):
 
 @app.route('/api/pedidos/<int:pedido_id>', methods=['GET'])
 def get_pedido_detalhes(pedido_id):
-    """Retorna os detalhes de um pedido específico"""
+    #retorna os detalhes de um pedido específico, seja ativo ou finalizado
     # Verificar primeiro nos pedidos ativos
     if pedido_id in pedidos_ativos:
         pedido_data = pedidos_ativos[pedido_id]
@@ -222,7 +222,7 @@ def get_pedido_detalhes(pedido_id):
 
 @app.route('/api/estatisticas', methods=['GET'])
 def get_estatisticas():
-    """Retorna estatísticas do sistema"""
+    #retorna estatísticas básicas sobre os pedidos
     total_pedidos = len(pedidos_ativos) + len(pedidos_finalizados)
     pedidos_entregues = sum(1 for p in pedidos_finalizados.values() 
                           if p['pedido'].status == Pedido.STATUS_ENTREGUE)
@@ -246,7 +246,7 @@ def get_estatisticas():
 
 @app.route('/api/notificacoes', methods=['GET'])
 def get_notificacoes():
-    """Endpoint para WebSocket/SSE (simulado)"""
+    #retorna notificações simuladas para o sistema
     return jsonify({
         'notificacoes': [
             'Sistema iniciado. Aguardando pedidos...'
@@ -255,7 +255,7 @@ def get_notificacoes():
 
 @app.route('/api/observadores', methods=['GET'])
 def get_observadores():
-    """Retorna a lista de observadores disponíveis"""
+    # Retorna a lista de observadores disponíveis
     return jsonify([
         {'id': 'email', 'nome': 'Notificação por E-mail', 'descricao': 'Envia e-mails para o cliente'},
         {'id': 'log', 'nome': 'Registro em Log', 'descricao': 'Registra todas as alterações em arquivo de log'},
@@ -263,11 +263,10 @@ def get_observadores():
     ])
 
 if __name__ == '__main__':
-    print("=" * 60)
+    
     print("SISTEMA DE GERENCIAMENTO DE PEDIDOS - INTERFACE WEB")
-    print("=" * 60)
     print("Servidor iniciado em: http://localhost:5000")
     print("Acesse o navegador e abra o endereço acima")
-    print("=" * 60)
+   
     
     app.run(debug=True, port=5000)
